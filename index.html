@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مراجعة كلمات سنة 5 ابتدائي</title>
-<meta name="claude:search" content="A simple English vocabulary review game for grade 5 primary students. Each question shows a picture with a sound button and four English word choices; the right answer turns green and a wrong one turns red. A score screen appears at the end. Similar to a picture quiz or flashcard game.">
+<meta name="claude:search" content="A simple English vocabulary review game for grade 5 primary students, first term. Pick a unit (1 to 6) or a full review; each round shows 15 pictures with a sound button and four English word choices, right answers turn green and wrong ones red, with a score at the end. Similar to a picture quiz or flashcard game.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#fff;font-family:Tahoma,Arial,sans-serif;color:#222}
@@ -28,65 +28,97 @@ body{margin:0;background:#fff;font-family:Tahoma,Arial,sans-serif;color:#222}
 .end button{font-size:20px;padding:14px 34px;border:none;border-radius:12px;background:#4a90e2;color:#fff;cursor:pointer;margin-top:10px}
 .credit{margin-top:40px;font-size:13px;color:#888;line-height:1.8}
 .credit a{color:#4a90e2;text-decoration:none}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.units button{font-size:22px;padding:22px 8px;border:2px solid #ddd;border-radius:14px;background:#fff;cursor:pointer;font-family:Arial,sans-serif;color:#222}
+.units button.all{grid-column:1/3;background:#4a90e2;border-color:#4a90e2;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.pick{text-align:center;direction:rtl;font-size:18px;margin-top:18px}
+.load{text-align:center;direction:rtl;padding:60px 0;font-size:18px;color:#777;display:none}
+.back{display:block;margin:14px auto 0;background:none;border:none;color:#4a90e2;font-size:16px;cursor:pointer;font-family:Tahoma,Arial,sans-serif}
+.end .back{margin-top:14px;background:none;color:#4a90e2;padding:6px;font-size:17px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">مراجعة كلمات سنة 5 ابتدائي - الترم الأول</div>
-  <div id="game">
+  <div id="menu">
+    <div class="pick">اختار الوحدة اللي عايز تلعب عليها</div>
+    <div class="units">
+      <button data-u="1">Unit 1</button><button data-u="2">Unit 2</button>
+      <button data-u="3">Unit 3</button><button data-u="4">Unit 4</button>
+      <button data-u="5">Unit 5</button><button data-u="6">Unit 6</button>
+      <button data-u="0" class="all">مراجعة شاملة على كل الوحدات</button>
+    </div>
+  </div>
+  <div class="load" id="load">جاري التحميل...</div>
+  <div id="game" style="display:none">
     <div class="bar"><i id="bar"></i></div>
     <div class="meta"><span id="num"></span><span id="pts"></span></div>
     <div class="pic"><img id="img" alt=""><button class="snd" id="snd" aria-label="اسمع">🔊</button></div>
     <div class="q">اختار الكلمة الصح</div>
     <div class="opts" id="opts"></div>
     <div class="msg" id="msg"></div>
+    <button class="back" id="quit">رجوع للوحدات</button>
   </div>
   <div class="end" id="end">
-    <div>النتيجة</div>
+    <div id="title"></div>
     <div class="sc" id="score" dir="ltr"></div>
     <div id="note"></div>
     <button id="again">العب تاني</button>
+    <button class="back" id="menuBtn">اختار وحدة تانية</button>
     <div class="credit">ساعد في إنشاء اللعبة دي شركة تفاعل للمناهج التفاعلية<br><a href="https://tafaal-edu.com" target="_blank" rel="noopener">tafaal-edu.com</a></div>
   </div>
 </div>
 <script>
-const WORDS=[{"w": "camel", "s": "camel", "d": ["canal", "canoe", "calm"]}, {"w": "crocodile", "s": "crocodile", "d": ["crowding", "crown", "crop"]}, {"w": "garlic", "s": "garlic", "d": ["garden", "grill", "gold"]}, {"w": "crown", "s": "crown", "d": ["crop", "cry", "crowding"]}, {"w": "bananas", "s": "bananas", "d": ["basins", "balance", "branches"]}, {"w": "burgers", "s": "burgers", "d": ["bridge", "branches", "birds"]}, {"w": "hospital", "s": "hospital", "d": ["habits", "heroes", "healthy"]}, {"w": "bones", "s": "bones", "d": ["bowl", "bananas", "birds"]}, {"w": "frog", "s": "frog", "d": ["fridge", "fry", "floor"]}, {"w": "flood", "s": "flood", "d": ["floor", "blood", "float"]}, {"w": "village", "s": "village", "d": ["vinegar", "vitamins", "valuable"]}, {"w": "sandstorm", "s": "sandstorm", "d": ["thunderstorm", "stronger", "scientist"]}, {"w": "bridge", "s": "bridge", "d": ["badge", "fridge", "bread"]}, {"w": "sheep", "s": "sheep", "d": ["ships", "shell", "shore"]}, {"w": "airport", "s": "airport", "d": ["airplane", "support", "sports"]}, {"w": "bakery", "s": "bakery", "d": ["barn", "badge", "better"]}, {"w": "airplane", "s": "airplane", "d": ["airport", "alive", "admired"]}, {"w": "diamond", "s": "diamond", "d": ["damaged", "designed", "diagnose"]}, {"w": "ships", "s": "ships", "d": ["chips", "sheep", "shiny"]}, {"w": "digger", "s": "digger", "d": ["danger", "dirty", "desert"]}, {"w": "canoe", "s": "canoe", "d": ["canal", "camel", "cargo"]}, {"w": "alligator", "s": "alligator", "d": ["alive", "almost", "agreed"]}, {"w": "fire", "s": "fire", "d": ["fridge", "flies", "fix"]}, {"w": "shelter", "s": "shelter", "d": ["shell", "shore", "stars"]}];
-let order=[],i=0,score=0,lock=false,actx=null;
+const N=15;
+let unit=0,order=[],i=0,score=0,lock=false,actx=null,first=true;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 const audio=new Audio();
-function say(s){audio.src=''+s+'.mp3';audio.currentTime=0;audio.play().catch(()=>{})}
+function say(w){audio.src=w.a;audio.currentTime=0;audio.play().catch(()=>{})}
 function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.12)}else{o.type='square';o.frequency.setValueAtTime(220,t)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.36)}catch(e){}}
-function start(){order=shuffle(WORDS);i=0;score=0;$('end').style.display='none';$('game').style.display='block';show()}
+window.U=window.U||{};
+function loadUnit(n){return new Promise((res,rej)=>{if(U[n])return res();const s=document.createElement('script');s.src='u'+n+'.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function screen(id){['menu','load','game','end'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+async function choose(n){
+  unit=n;screen('load');
+  try{await Promise.all(n?[loadUnit(n)]:[1,2,3,4,5,6].map(loadUnit))}catch(e){$('load').textContent='النت ضعيف، جرب تاني';return}
+  start();
+}
+function start(){
+  let list=unit?U[unit]:[].concat(U[1],U[2],U[3],U[4],U[5],U[6]);
+  const seen=new Set();list=shuffle(list).filter(w=>!seen.has(w.w)&&seen.add(w.w));
+  order=list.slice(0,N);i=0;score=0;first=true;screen('game');show();
+}
 function show(){
   lock=false;const w=order[i];
   $('bar').style.width=(i/order.length*100)+'%';
   $('num').textContent='سؤال '+(i+1)+' من '+order.length;
   $('pts').textContent='النقط: '+score;
-  $('img').src=''+w.s+'.webp';$('msg').textContent='';$('msg').className='msg';
-  const opts=shuffle([w.w,...w.d]);
+  $('img').src=w.i;$('msg').textContent='';$('msg').className='msg';
   const box=$('opts');box.innerHTML='';
-  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(b,o,w);box.appendChild(b)});
-  if(i>0)say(w.s);
-  const n=order[i+1];if(n){const p=new Image();p.src=''+n.s+'.webp'}
+  shuffle([w.w,...w.d]).forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(b,o,w);box.appendChild(b)});
+  if(!first)say(w);first=false;
 }
 function pick(b,o,w){
   if(lock)return;lock=true;
   const right=o===w.w;
   if(right){score++;b.classList.add('ok');$('msg').textContent='صح ✓';$('msg').className='msg ok'}
   else{b.classList.add('no');[...$('opts').children].forEach(x=>{if(x.textContent===w.w)x.classList.add('ok')});$('msg').textContent='غلط ✗ الصح: '+w.w;$('msg').className='msg no'}
-  beep(right);say(w.s);
+  beep(right);say(w);
   $('pts').textContent='النقط: '+score;
   setTimeout(()=>{i++;if(i<order.length)show();else finish()},right?1300:2200);
 }
 function finish(){
-  $('game').style.display='none';$('end').style.display='block';
+  screen('end');
+  $('title').textContent='النتيجة - '+(unit?'Unit '+unit:'مراجعة شاملة');
   $('score').textContent=score+' / '+order.length;
   const r=score/order.length;$('note').textContent=r===1?'ممتاز! 🎉':r>=.7?'برافو 👏':'جرب تاني وهتجيبها 💪';
 }
-$('snd').onclick=()=>say(order[i].s);
+document.querySelectorAll('.units button').forEach(b=>b.onclick=()=>choose(+b.dataset.u));
+$('snd').onclick=()=>say(order[i]);
 $('again').onclick=start;
-start();
+$('menuBtn').onclick=()=>screen('menu');
+$('quit').onclick=()=>{audio.pause();screen('menu')};
 </script>
 </body>
 </html>
